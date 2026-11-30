@@ -15,14 +15,19 @@ For model migration or prompting-guidance requests, retrieve the relevant curren
 
 ## Model guidance routing
 
-Classify the model request before inspecting the project or checking credentials:
+Classify the request before inspecting the project or checking credentials. Use Docs MCP for the following lookups.
 
-- **Dynamic target:** For latest, current, newest, recommended, default, flagship, or otherwise unspecified model selection, prompting, or migration, fetch `https://developers.openai.com/api/docs/guides/latest-model.md`. Read its `latestModelInfo` metadata. For migrations or prompting guidance, resolve the exact `migrationGuide` and `promptingGuide` paths against `https://developers.openai.com` and fetch those exact URLs. Treat the metadata values as opaque; do not derive or substitute another route.
-- **Explicit target:** Preserve the requested model and fetch `https://developers.openai.com/api/docs/guides/latest-model?model=<requested-model>`. For example, use `https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6` for GPT-5.6 and `https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.3-codex` for `gpt-5.3-codex`. Do not replace the explicit target with the current model.
+### Selection and comparison
 
-If an exact URL is unavailable or lacks substantive content, retry it once through Docs MCP, then run a compact Docs MCP search for that exact model or page. If necessary, fall back only to official OpenAI domains such as `developers.openai.com` and `platform.openai.com`. Do not widen to Slack, internal docs, private repositories, or historical launch artifacts.
+For a recommendation, comparison, or capability question, start with the [model catalog](https://developers.openai.com/api/docs/models) and fetch the linked model pages and task guide. For the newest or default general-purpose model, fetch [the latest model guide](https://developers.openai.com/api/docs/guides/latest-model.md). Match the requested modality and workload to documented quality, latency, cost, and context limits. Preserve named models and cite the pages used. Selection alone does not require migration metadata or an API key.
 
-If current-model metadata or an explicit model guide still cannot be retrieved, say what could not be verified and return bounded uncertainty. Do not infer current model facts, migration steps, limits, pricing, availability, parameters, or capabilities from static knowledge.
+### Migration and prompting
+
+- For a latest, current, default, or unspecified general-purpose target, fetch `https://developers.openai.com/api/docs/guides/latest-model.md`. Read `latestModelInfo`. Resolve its opaque `migrationGuide` and `promptingGuide` paths against `https://developers.openai.com` and fetch those exact URLs. If both point into one page, use the indicated sections.
+- For an explicit target, preserve its model ID. Fetch `https://developers.openai.com/api/docs/guides/latest-model?model=<requested-model>` for general-purpose models. For specialized workloads such as image generation or audio, follow the model catalog to the relevant model page and task guide.
+- Verify that the guide body covers the requested target. A model query can return the default guide. Accept a shared guide when it explicitly applies to the target, even if its metadata names another model. Discard unrelated guidance and look up the exact model and task instead.
+
+If a page is unavailable or has no substantive body, retry the exact URL once through Docs MCP. Then search Docs MCP for the specific model or page. Limit web fallback to official OpenAI domains such as `developers.openai.com` and `platform.openai.com`. Do not use private sources or bundled model snapshots to fill gaps. If required metadata or target-specific guidance is still missing, state what could not be verified. Do not invent model facts or migration steps or substitute another target.
 
 ## General workflow
 
@@ -37,6 +42,7 @@ If current-model metadata or an explicit model guide still cannot be retrieved, 
 ## Migration rules
 
 - Keep upgrades behavior-preserving. Update active OpenAI model defaults, directly related prompts, and only the registries, routing, pricing, capability, or picker surfaces the user placed in scope.
+- Compare supported parameters and defaults. Preserve the old effective reasoning effort when supported, or flag the incompatibility.
 - Preserve multi-model cost, latency, and quality roles. Do not collapse a router or picker into one flagship model.
 - Leave historical docs, examples, eval baselines, fixtures, provider comparisons, intentionally pinned fallbacks, and ambiguous older usage unchanged unless explicitly requested.
 - Keep SDK, tooling, IDE, plugin, shell, auth, and provider-environment migrations out of a model-and-prompt upgrade unless explicitly requested.
