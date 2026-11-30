@@ -65,6 +65,7 @@ test("all expected OpenAI developer skills are present", () => {
     "skills/agents-sdk/SKILL.md",
     "skills/build-chatgpt-app/SKILL.md",
     "skills/chatgpt-app-submission/SKILL.md",
+    "skills/allowlist-chatgpt-cloud-browser/SKILL.md",
   ];
 
   for (const relativePath of expected) {
@@ -83,6 +84,7 @@ test("all skills declare Cursor-required name frontmatter", () => {
     "agents-sdk",
     "build-chatgpt-app",
     "chatgpt-app-submission",
+    "allowlist-chatgpt-cloud-browser",
   ];
 
   for (const skillName of skillNames) {
